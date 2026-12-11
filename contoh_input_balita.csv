@@ -1,0 +1,11 @@
+age_month,gender,birth_weight,birth_length,mother_age,mother_education,mother_working,father_education,father_working,family_income,sanitation,clean_water,electricity,house_density,exclusive_breastfeeding,protein_intake,vitamin_intake,immunization,diarrhea_history,healthcare_access
+55,M,2.85,48.4,22.0,secondary,1,secondary,1.0,low,poor,0,1,medium,0.0,,high,none,1,poor
+0,M,2.83,47.5,27.0,primary,0,primary,1.0,medium,good,1,0,medium,1.0,high,low,none,0,fair
+0,F,3.15,47.9,24.0,secondary,1,secondary,1.0,medium,fair,0,1,low,1.0,low,high,partial,0,fair
+16,F,3.26,48.5,36.0,higher,1,none,1.0,medium,good,1,1,low,,high,low,partial,0,poor
+50,F,3.47,50.7,35.0,secondary,1,secondary,1.0,low,poor,0,1,medium,0.0,low,medium,complete,1,fair
+59,F,2.54,45.8,25.0,higher,1,secondary,1.0,medium,poor,1,1,low,0.0,medium,medium,complete,0,good
+15,M,2.02,46.5,31.0,higher,1,primary,1.0,medium,poor,0,1,high,1.0,medium,high,complete,1,fair
+6,F,3.37,52.2,30.0,primary,0,secondary,1.0,high,fair,1,1,low,0.0,high,high,partial,0,good
+7,F,3.44,49.5,17.0,secondary,1,secondary,1.0,low,good,1,0,medium,0.0,medium,medium,complete,0,poor
+21,F,3.09,49.0,20.0,primary,0,higher,1.0,low,fair,1,1,medium,1.0,medium,medium,partial,0,poor

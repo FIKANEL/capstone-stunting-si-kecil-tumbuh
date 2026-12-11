@@ -1,0 +1,4 @@
+model,parameter_terbaik,cv_macro_f1_train,val_accuracy,val_macro_f1,val_recall_high,val_precision_high
+XGBoost,"{'learning_rate': 0.1, 'max_depth': 5, 'n_estimators': 300}",0.8565,0.8953,0.8839,0.9275,0.795
+Random Forest,"{'max_depth': None, 'min_samples_leaf': 1, 'n_estimators': 300}",0.8517,0.886,0.8715,0.8696,0.8054
+Logistic Regression,{'C': 3.0},0.8406,0.87,0.8476,0.971,0.6473

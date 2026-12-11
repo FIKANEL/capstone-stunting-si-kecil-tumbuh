@@ -1,0 +1,145 @@
+{
+  "model_name": "XGBoost",
+  "labels": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "num_features": [
+    "age_month",
+    "birth_weight",
+    "birth_length",
+    "mother_age"
+  ],
+  "cat_features": [
+    "gender",
+    "mother_education",
+    "mother_working",
+    "father_education",
+    "father_working",
+    "family_income",
+    "sanitation",
+    "clean_water",
+    "electricity",
+    "house_density",
+    "exclusive_breastfeeding",
+    "protein_intake",
+    "vitamin_intake",
+    "immunization",
+    "diarrhea_history",
+    "healthcare_access"
+  ],
+  "cat_options": {
+    "gender": [
+      "F",
+      "M"
+    ],
+    "mother_education": [
+      "higher",
+      "none",
+      "primary",
+      "secondary"
+    ],
+    "mother_working": [
+      "0",
+      "1"
+    ],
+    "father_education": [
+      "higher",
+      "none",
+      "primary",
+      "secondary"
+    ],
+    "father_working": [
+      "0",
+      "1"
+    ],
+    "family_income": [
+      "high",
+      "low",
+      "medium",
+      "very_low"
+    ],
+    "sanitation": [
+      "fair",
+      "good",
+      "poor"
+    ],
+    "clean_water": [
+      "0",
+      "1"
+    ],
+    "electricity": [
+      "0",
+      "1"
+    ],
+    "house_density": [
+      "high",
+      "low",
+      "medium"
+    ],
+    "exclusive_breastfeeding": [
+      "0",
+      "1"
+    ],
+    "protein_intake": [
+      "high",
+      "low",
+      "medium"
+    ],
+    "vitamin_intake": [
+      "high",
+      "low",
+      "medium"
+    ],
+    "immunization": [
+      "complete",
+      "none",
+      "partial"
+    ],
+    "diarrhea_history": [
+      "0",
+      "1"
+    ],
+    "healthcare_access": [
+      "fair",
+      "good",
+      "poor"
+    ]
+  },
+  "num_ranges": {
+    "age_month": [
+      0.0,
+      59.0,
+      29.0
+    ],
+    "birth_weight": [
+      1.5,
+      4.67,
+      3.11
+    ],
+    "birth_length": [
+      39.9,
+      59.9,
+      49.5
+    ],
+    "mother_age": [
+      15.0,
+      50.0,
+      28.0
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.888,
+    "macro_f1": 0.8715,
+    "recall_high": 0.8832
+  },
+  "train_rows": 8500,
+  "versions": {
+    "python": "3.13.18",
+    "pandas": "3.0.5",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1"
+  },
+  "dataset": "Early Stunting Risk Prediction Dataset (Kaggle, hamzbriel, MIT)"
+}
