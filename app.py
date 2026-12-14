@@ -52,12 +52,66 @@ QUESTION = {
 }
 GROUPS = [
     ("👶 Anak", ["age_month", "gender", "birth_weight", "birth_length"]),
-    ("👩 Ibu", ["mother_age", "mother_education", "mother_working"]),
-    ("👨 Ayah", ["father_education", "father_working"]),
+    ("👨‍👩‍👧 Orang tua", ["mother_age", "mother_education", "mother_working",
+                       "father_education", "father_working"]),
     ("🏠 Rumah tangga", ["family_income", "sanitation", "clean_water", "electricity", "house_density"]),
-    ("🥚 Gizi", ["exclusive_breastfeeding", "protein_intake", "vitamin_intake"]),
-    ("🏥 Kesehatan", ["immunization", "diarrhea_history", "healthcare_access"]),
+    ("🥗 Gizi & kesehatan", ["exclusive_breastfeeding", "protein_intake", "vitamin_intake",
+                            "immunization", "diarrhea_history", "healthcare_access"]),
 ]
+LEVEL_ICON = {"Low": "✅", "Medium": "⚠️", "High": "🚨"}
+LEVEL_NOTE = {
+    "Low": "Lanjutkan pemantauan rutin bulanan di posyandu.",
+    "Medium": "Perlu perhatian: pantau lebih sering dan tindak lanjuti faktor risiko di bawah.",
+    "High": "Prioritaskan: rujuk ke tenaga kesehatan dan lakukan kunjungan rumah.",
+}
+
+CSS = """
+<style>
+:root { --green:#2e7d4f; --green-d:#1f5c39; --soft:#f1f5f0; --line:#dfe8e0; }
+[data-testid="stMainBlockContainer"], .block-container { padding-top: 2.2rem; max-width: 1250px; }
+header[data-testid="stHeader"] { background: transparent; }
+footer, #MainMenu { visibility: hidden; }
+h1, h2, h3 { letter-spacing: -0.01em; }
+.hero { background: linear-gradient(120deg, #1f5c39 0%, #2e7d4f 55%, #4f9d6c 100%);
+        color: #fff; border-radius: 18px; padding: 26px 30px; margin-bottom: 18px;
+        box-shadow: 0 8px 24px rgba(31,92,57,.18); }
+.hero .eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
+.hero h1 { color: #fff; font-size: 30px; margin: 4px 0 6px; padding: 0; line-height: 1.2; }
+.hero p { margin: 0; opacity: .92; font-size: 15.5px; max-width: 760px; }
+[data-testid="stForm"] { background: #fff; border: 1px solid var(--line); border-radius: 16px;
+        padding: 6px 20px 18px; box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+[data-baseweb="tab-list"] { gap: 4px; }
+[data-baseweb="tab"] { font-weight: 600; padding: 10px 14px; border-radius: 10px 10px 0 0; }
+[data-baseweb="tab"][aria-selected="true"] { background: var(--soft); color: var(--green-d); }
+[data-testid="stMetric"] { background: #fff; border: 1px solid var(--line); border-radius: 14px;
+        padding: 14px 18px; box-shadow: 0 2px 8px rgba(0,0,0,.03); }
+[data-testid="stSidebar"] { border-right: 1px solid var(--line); }
+.stButton button, .stDownloadButton button { border-radius: 10px; font-weight: 600; }
+.card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.04); margin-bottom: 14px; }
+.card h4 { margin: 0 0 10px; font-size: 16px; }
+.empty { text-align:center; color:#5b6b5e; padding: 40px 20px; border: 2px dashed var(--line);
+         border-radius: 16px; background: #fafcfa; }
+.empty .big { font-size: 40px; }
+.result { border-radius: 16px; padding: 20px 22px; margin-bottom: 14px; color: #fff; }
+.result .lbl { font-size: 13px; opacity: .9; text-transform: uppercase; letter-spacing: .06em; }
+.result .lvl { font-size: 38px; font-weight: 800; line-height: 1.15; }
+.result .conf { font-size: 14px; opacity: .95; }
+.result .note { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.35);
+                font-size: 14.5px; }
+.bar { margin: 8px 0 12px; }
+.bar .top { display:flex; justify-content:space-between; font-size: 14px; margin-bottom: 4px; }
+.bar .track { height: 10px; background: #edf1ee; border-radius: 99px; overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 99px; }
+.factor { display:flex; gap:10px; padding: 10px 0; border-bottom: 1px solid #eef2ef; }
+.factor:last-child { border-bottom: 0; }
+.factor .dot { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #fdecea; color:#c0392b;
+               display:flex; align-items:center; justify-content:center; font-size: 13px; font-weight: 700; }
+.factor b { display:block; font-size: 14.5px; }
+.factor span { font-size: 13.5px; color: #4a564c; }
+.sidebrand { font-size: 20px; font-weight: 800; color: var(--green-d); margin-bottom: 2px; }
+</style>
+"""
 NUM_STEP = {"age_month": 1, "birth_weight": 0.1, "birth_length": 0.5, "mother_age": 1}
 
 PRESETS = {
@@ -162,11 +216,18 @@ def risk_factors(row: dict) -> list[tuple[str, str]]:
 
 
 model, meta, model_source = load_model()
+st.markdown(CSS, unsafe_allow_html=True)
+
+
+def hero(eyebrow: str, title: str, text: str):
+    st.markdown(f"<div class='hero'><div class='eyebrow'>{eyebrow}</div><h1>{title}</h1>"
+                f"<p>{text}</p></div>", unsafe_allow_html=True)
+
 
 # ---------------------------------------------------------------- sidebar
 with st.sidebar:
-    st.markdown("## 🌱 Cek Risiko Stunting")
-    st.caption("Alat bantu skrining dini untuk kader posyandu dan pemerintah desa.")
+    st.markdown("<div class='sidebrand'>🌱 Si Kecil Tumbuh</div>", unsafe_allow_html=True)
+    st.caption("Alat bantu skrining dini risiko stunting untuk kader posyandu dan pemerintah desa.")
     page = st.radio("Menu", ["Cek satu balita", "Cek banyak balita (CSV)", "Performa model",
                              "Data & alur sistem"], label_visibility="collapsed")
     st.divider()
@@ -183,33 +244,37 @@ def pct(p: float) -> str:
 
 def show_result(row: dict, res: pd.Series):
     level = res["prediksi"]
+    color = LEVEL_COLOR[level]
     st.markdown(
-        f"<div style='padding:18px 22px;border-radius:12px;background:{LEVEL_COLOR[level]}1a;"
-        f"border:1px solid {LEVEL_COLOR[level]}'>"
-        f"<div style='font-size:14px;color:#444'>Perkiraan tingkat risiko stunting</div>"
-        f"<div style='font-size:34px;font-weight:700;color:{LEVEL_COLOR[level]}'>{LEVEL_ID[level]}</div>"
-        f"<div style='font-size:14px;color:#444'>Keyakinan model: {pct(res[level])}</div></div>",
-        unsafe_allow_html=True)
-    st.write("")
-    c1, c2 = st.columns([1, 1.3])
-    with c1:
-        st.markdown("**Peluang tiap kategori**")
-        for lv in meta["labels"]:
-            st.progress(float(res[lv]), text=f"{LEVEL_ID[lv]}: {pct(res[lv])}")
-    with c2:
-        st.markdown("**Faktor risiko yang terlihat & saran tindak lanjut**")
-        factors = risk_factors(row)
-        if not factors:
-            st.success("Tidak ada faktor risiko utama yang terdeteksi dari isian ini.")
-        for name, action in factors:
-            st.markdown(f"- **{name}** — {action}")
+        f"<div class='result' style='background:linear-gradient(135deg,{color},{color}cc)'>"
+        f"<div class='lbl'>Perkiraan tingkat risiko stunting</div>"
+        f"<div class='lvl'>{LEVEL_ICON[level]} {LEVEL_ID[level]}</div>"
+        f"<div class='conf'>Keyakinan model: {pct(res[level])}</div>"
+        f"<div class='note'>{LEVEL_NOTE[level]}</div></div>", unsafe_allow_html=True)
+
+    bars = "".join(
+        f"<div class='bar'><div class='top'><span>{LEVEL_ID[lv]}</span><b>{pct(res[lv])}</b></div>"
+        f"<div class='track'><div class='fill' style='width:{max(res[lv], 0.01) * 100:.1f}%;"
+        f"background:{LEVEL_COLOR[lv]}'></div></div></div>" for lv in meta["labels"])
+    st.markdown(f"<div class='card'><h4>Peluang tiap kategori</h4>{bars}</div>", unsafe_allow_html=True)
+
+    factors = risk_factors(row)
+    if factors:
+        items = "".join(f"<div class='factor'><div class='dot'>{i}</div><div><b>{name}</b>"
+                        f"<span>{action}</span></div></div>" for i, (name, action) in enumerate(factors, 1))
+        st.markdown(f"<div class='card'><h4>Faktor risiko & saran tindak lanjut</h4>{items}</div>",
+                    unsafe_allow_html=True)
+    else:
+        st.markdown("<div class='card'><h4>Faktor risiko & saran tindak lanjut</h4>"
+                    "✅ Tidak ada faktor risiko utama yang terdeteksi dari isian ini.</div>",
+                    unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- page: single child
 if page == "Cek satu balita":
-    st.title("Cek risiko stunting satu balita")
-    st.write("Isi data anak dan keluarganya, lalu tekan **Cek risiko**. "
-             "Butuh contoh? Pilih salah satu tombol di bawah untuk mengisi otomatis.")
+    hero("Skrining dini · 1 balita", "Cek risiko stunting balita",
+         "Isi data anak dan keluarganya di 4 tab, lalu tekan <b>Cek risiko</b>. "
+         "Hasil, peluang, dan saran tindak lanjut langsung muncul di sebelah kanan.")
 
     defaults = {c: (meta["num_ranges"][c][2] if c in meta["num_features"] else meta["cat_options"][c][0])
                 for c in meta["num_features"] + meta["cat_features"]}
@@ -222,43 +287,51 @@ if page == "Cek satu balita":
             st.session_state[f"in_{k}"] = v
         st.session_state.pop("last_result", None)
 
-    b1, b2, _ = st.columns([1, 1, 3])
-    b1.button("Isi contoh risiko rendah", on_click=apply_preset, args=("Contoh risiko rendah",),
-              use_container_width=True)
-    b2.button("Isi contoh risiko tinggi", on_click=apply_preset, args=("Contoh risiko tinggi",),
-              use_container_width=True)
+    left, right = st.columns([1.55, 1], gap="large")
+    with left:
+        b1, b2 = st.columns(2)
+        b1.button("🟢 Isi contoh risiko rendah", on_click=apply_preset, args=("Contoh risiko rendah",),
+                  use_container_width=True)
+        b2.button("🔴 Isi contoh risiko tinggi", on_click=apply_preset, args=("Contoh risiko tinggi",),
+                  use_container_width=True)
 
-    with st.form("single"):
-        cols = st.columns(3)
-        for i, (title, fields) in enumerate(GROUPS):
-            with cols[i % 3]:
-                st.markdown(f"#### {title}")
-                for c in fields:
-                    if c in meta["num_features"]:
-                        lo, hi, _ = meta["num_ranges"][c]
-                        is_int = NUM_STEP[c] == 1
-                        st.number_input(QUESTION[c], min_value=int(lo) if is_int else float(lo),
-                                        max_value=int(hi) if is_int else float(hi),
-                                        step=NUM_STEP[c], key=f"in_{c}")
-                    else:
-                        opts = list(CHOICES[c].keys())
-                        st.selectbox(QUESTION[c], opts, format_func=CHOICES[c].get, key=f"in_{c}")
-        submitted = st.form_submit_button("Cek risiko", type="primary", use_container_width=True)
+        with st.form("single"):
+            tabs = st.tabs([title for title, _ in GROUPS])
+            for tab, (_, fields) in zip(tabs, GROUPS):
+                with tab:
+                    cols = st.columns(2)
+                    for j, c in enumerate(fields):
+                        with cols[j % 2]:
+                            if c in meta["num_features"]:
+                                lo, hi, _ = meta["num_ranges"][c]
+                                is_int = NUM_STEP[c] == 1
+                                st.number_input(QUESTION[c], min_value=int(lo) if is_int else float(lo),
+                                                max_value=int(hi) if is_int else float(hi),
+                                                step=NUM_STEP[c], key=f"in_{c}")
+                            else:
+                                opts = list(CHOICES[c].keys())
+                                st.selectbox(QUESTION[c], opts, format_func=CHOICES[c].get, key=f"in_{c}")
+            st.caption("Semua tab sudah terisi nilai awal. Periksa tiap tab sebelum menekan Cek risiko.")
+            submitted = st.form_submit_button("🔍 Cek risiko", type="primary", use_container_width=True)
 
     if submitted:
         row = {c: st.session_state[f"in_{c}"] for c in meta["num_features"] + meta["cat_features"]}
         res = predict(model, meta, pd.DataFrame([row])).iloc[0]
         st.session_state["last_result"] = (row, res)
 
-    if "last_result" in st.session_state:
-        st.divider()
-        show_result(*st.session_state["last_result"])
+    with right:
+        if "last_result" in st.session_state:
+            show_result(*st.session_state["last_result"])
+        else:
+            st.markdown("<div class='empty'><div class='big'>🩺</div><b>Hasil akan muncul di sini</b><br>"
+                        "Isi form di sebelah kiri atau pakai tombol contoh, lalu tekan <b>Cek risiko</b>."
+                        "</div>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- page: batch CSV
 elif page == "Cek banyak balita (CSV)":
-    st.title("Cek banyak balita sekaligus")
-    st.write("Cocok untuk rekap posyandu. Unggah file CSV dengan kolom yang sama seperti template, "
-             "aplikasi akan menandai balita yang perlu diprioritaskan.")
+    hero("Skrining massal · rekap posyandu", "Cek banyak balita sekaligus",
+         "Unggah file CSV dengan kolom yang sama seperti template. Aplikasi mengurutkan balita "
+         "dari yang paling perlu diprioritaskan.")
     template = pd.read_csv(BASE / "contoh_input_balita.csv")
     st.download_button("Unduh template CSV", template.to_csv(index=False).encode(),
                        "template_input_balita.csv", "text/csv")
@@ -296,10 +369,10 @@ elif page == "Cek banyak balita (CSV)":
 
 # ---------------------------------------------------------------- page: model performance
 elif page == "Performa model":
-    st.title("Performa model")
     tm = meta["test_metrics"]
-    st.write(f"Model yang dipakai: **{meta['model_name']}**, dipilih dari 3 model berdasarkan macro-F1 "
-             "di data validation, lalu diuji sekali di data test (1.500 balita yang belum pernah dilihat model).")
+    hero("Evaluasi", "Performa model",
+         f"Model yang dipakai: <b>{meta['model_name']}</b>, dipilih dari 3 model berdasarkan macro-F1 di data "
+         "validation, lalu diuji sekali di data test (1.500 balita yang belum pernah dilihat model).")
     m1, m2, m3 = st.columns(3)
     m1.metric("Akurasi (test)", f"{tm['accuracy']:.1%}")
     m2.metric("Macro-F1 (test)", f"{tm['macro_f1']:.3f}")
@@ -320,7 +393,8 @@ elif page == "Performa model":
 
 # ---------------------------------------------------------------- page: data & system flow
 else:
-    st.title("Data & alur sistem")
+    hero("Tentang aplikasi", "Data & alur sistem",
+         "Dari input kader sampai rekomendasi tindak lanjut, plus sumber data dan keterbatasannya.")
     st.subheader("Alur sistem")
     st.graphviz_chart("""
 digraph {
