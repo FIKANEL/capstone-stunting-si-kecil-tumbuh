@@ -12,11 +12,11 @@ MODEL_DIR = BASE / "model"
 DATA_DIR = BASE / "data"
 FIG_DIR = BASE / "figures"
 
-st.set_page_config(page_title="Cek Risiko Stunting", page_icon="🌱", layout="wide")
+st.set_page_config(page_title="Si Kecil Tumbuh", page_icon=None, layout="wide")
 
 # ---------------------------------------------------------------- labels (UI in Indonesian)
 LEVEL_ID = {"Low": "Rendah", "Medium": "Sedang", "High": "Tinggi"}
-LEVEL_COLOR = {"Low": "#2e7d4f", "Medium": "#b7791f", "High": "#c0392b"}
+LEVEL_COLOR = {"Low": "#3D7A5F", "Medium": "#C4883A", "High": "#B8453A"}
 YES_NO = {"1": "Ya", "0": "Tidak"}
 CHOICES = {
     "gender": {"M": "Laki-laki", "F": "Perempuan"},
@@ -51,14 +51,13 @@ QUESTION = {
     "healthcare_access": "Akses ke posyandu/puskesmas",
 }
 GROUPS = [
-    ("👶 Anak", ["age_month", "gender", "birth_weight", "birth_length"]),
-    ("👨‍👩‍👧 Orang tua", ["mother_age", "mother_education", "mother_working",
+    ("Anak", ["age_month", "gender", "birth_weight", "birth_length"]),
+    ("Orang tua", ["mother_age", "mother_education", "mother_working",
                        "father_education", "father_working"]),
-    ("🏠 Rumah tangga", ["family_income", "sanitation", "clean_water", "electricity", "house_density"]),
-    ("🥗 Gizi & kesehatan", ["exclusive_breastfeeding", "protein_intake", "vitamin_intake",
+    ("Rumah tangga", ["family_income", "sanitation", "clean_water", "electricity", "house_density"]),
+    ("Gizi & kesehatan", ["exclusive_breastfeeding", "protein_intake", "vitamin_intake",
                             "immunization", "diarrhea_history", "healthcare_access"]),
 ]
-LEVEL_ICON = {"Low": "✅", "Medium": "⚠️", "High": "🚨"}
 LEVEL_NOTE = {
     "Low": "Lanjutkan pemantauan rutin bulanan di posyandu.",
     "Medium": "Perlu perhatian: pantau lebih sering dan tindak lanjuti faktor risiko di bawah.",
@@ -67,49 +66,127 @@ LEVEL_NOTE = {
 
 CSS = """
 <style>
-:root { --green:#2e7d4f; --green-d:#1f5c39; --soft:#f1f5f0; --line:#dfe8e0; }
-[data-testid="stMainBlockContainer"], .block-container { padding-top: 2.2rem; max-width: 1250px; }
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+:root {
+  --bg:#FAFAF8; --surface:#FFFFFF; --border:#E8E5E0; --text:#1A1A1A; --text2:#6B6560; --muted:#9C9690;
+  --accent:#2D5A3D; --accent-h:#234A31; --accent-l:#E8F0EB; --track:#F0EDEA;
+  --side:#F2F0ED; --side-text:#4A4540;
+}
+.stApp { background: var(--bg); }
+html, body, .stApp, .stApp p, .stApp label, .stApp li, .stApp input, .stApp button, .stApp [data-baseweb] {
+  font-family: 'Inter', sans-serif; }
+.stApp { color: var(--text); font-size: 0.9375rem; }
+.stApp h1, .stApp h2, .stApp h3, .stApp h4 { font-family: 'DM Sans', sans-serif; color: var(--text); letter-spacing: -0.01em; }
+.stApp h2 { font-size: 1.25rem; font-weight: 600; }
+.stApp h3 { font-size: 1rem; font-weight: 600; }
+[data-testid="stMainBlockContainer"], .block-container { padding: 2rem 2rem 3rem; max-width: 1180px; }
 header[data-testid="stHeader"] { background: transparent; }
 footer, #MainMenu { visibility: hidden; }
-h1, h2, h3 { letter-spacing: -0.01em; }
-.hero { background: linear-gradient(120deg, #1f5c39 0%, #2e7d4f 55%, #4f9d6c 100%);
-        color: #fff; border-radius: 18px; padding: 26px 30px; margin-bottom: 18px;
-        box-shadow: 0 8px 24px rgba(31,92,57,.18); }
-.hero .eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
-.hero h1 { color: #fff; font-size: 30px; margin: 4px 0 6px; padding: 0; line-height: 1.2; }
-.hero p { margin: 0; opacity: .92; font-size: 15.5px; max-width: 760px; }
-[data-testid="stForm"] { background: #fff; border: 1px solid var(--line); border-radius: 16px;
-        padding: 6px 20px 18px; box-shadow: 0 2px 10px rgba(0,0,0,.04); }
-[data-baseweb="tab-list"] { gap: 4px; }
-[data-baseweb="tab"] { font-weight: 600; padding: 10px 14px; border-radius: 10px 10px 0 0; }
-[data-baseweb="tab"][aria-selected="true"] { background: var(--soft); color: var(--green-d); }
-[data-testid="stMetric"] { background: #fff; border: 1px solid var(--line); border-radius: 14px;
-        padding: 14px 18px; box-shadow: 0 2px 8px rgba(0,0,0,.03); }
-[data-testid="stSidebar"] { border-right: 1px solid var(--line); }
-.stButton button, .stDownloadButton button { border-radius: 10px; font-weight: 600; }
-.card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 20px;
-        box-shadow: 0 2px 10px rgba(0,0,0,.04); margin-bottom: 14px; }
-.card h4 { margin: 0 0 10px; font-size: 16px; }
-.empty { text-align:center; color:#5b6b5e; padding: 40px 20px; border: 2px dashed var(--line);
-         border-radius: 16px; background: #fafcfa; }
-.empty .big { font-size: 40px; }
-.result { border-radius: 16px; padding: 20px 22px; margin-bottom: 14px; color: #fff; }
-.result .lbl { font-size: 13px; opacity: .9; text-transform: uppercase; letter-spacing: .06em; }
-.result .lvl { font-size: 38px; font-weight: 800; line-height: 1.15; }
-.result .conf { font-size: 14px; opacity: .95; }
-.result .note { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.35);
-                font-size: 14.5px; }
-.bar { margin: 8px 0 12px; }
-.bar .top { display:flex; justify-content:space-between; font-size: 14px; margin-bottom: 4px; }
-.bar .track { height: 10px; background: #edf1ee; border-radius: 99px; overflow: hidden; }
-.bar .fill { height: 100%; border-radius: 99px; }
-.factor { display:flex; gap:10px; padding: 10px 0; border-bottom: 1px solid #eef2ef; }
-.factor:last-child { border-bottom: 0; }
-.factor .dot { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #fdecea; color:#c0392b;
-               display:flex; align-items:center; justify-content:center; font-size: 13px; font-weight: 700; }
-.factor b { display:block; font-size: 14.5px; }
-.factor span { font-size: 13.5px; color: #4a564c; }
-.sidebrand { font-size: 20px; font-weight: 800; color: var(--green-d); margin-bottom: 2px; }
+
+/* page header */
+.ph { margin: 0 0 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.ph .eyebrow { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+.ph h1 { font-size: 1.75rem; font-weight: 700; margin: .25rem 0 .35rem; padding: 0; line-height: 1.25; }
+.ph p { margin: 0; color: var(--text2); font-size: 0.9375rem; max-width: 720px; }
+
+/* sidebar */
+[data-testid="stSidebar"] { background: var(--side); border-right: 1px solid var(--border); }
+[data-testid="stSidebar"] * { color: var(--side-text); }
+.sidebrand { font-family: 'DM Sans', sans-serif; font-size: 1.25rem; font-weight: 600; color: var(--text) !important; }
+.sidedesc { font-size: 0.8125rem; color: var(--text2) !important; margin: .25rem 0 1rem; line-height: 1.45; }
+.sidefoot { font-size: 0.75rem; color: var(--muted) !important; line-height: 1.5; margin-bottom: .5rem; }
+[data-testid="stSidebar"] hr { border-color: var(--border); }
+[data-testid="stSidebar"] [role="radiogroup"] label p { font-size: 0.9375rem; }
+
+/* form & cards */
+[data-testid="stForm"] { background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.5rem 1.5rem 1.5rem; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04); margin-bottom: 1.5rem; }
+.card .ttl { font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600; margin: 0 0 1rem; color: var(--text); }
+.empty { border: 1px dashed var(--border); border-radius: 8px; padding: 2.5rem 1.5rem; text-align: center;
+  color: var(--text2); background: var(--surface); font-size: 0.875rem; line-height: 1.6; }
+.empty b { color: var(--text); font-weight: 600; }
+
+/* tabs: underline */
+.stTabs [data-baseweb="tab-list"] { gap: 0; border-bottom: 1px solid var(--border); }
+.stTabs [data-baseweb="tab"] { background: transparent; color: var(--text2); font-size: 0.9375rem;
+  padding: 0.6rem 1rem; border-radius: 0; }
+.stTabs [data-baseweb="tab"][aria-selected="true"] { color: var(--text); font-weight: 500; }
+.stTabs [data-baseweb="tab-highlight"] { background-color: var(--accent); height: 2px; }
+.stTabs [data-baseweb="tab-border"] { display: none; }
+
+/* inputs */
+.stApp label p { font-size: 0.8125rem; font-weight: 500; color: var(--text2); letter-spacing: 0.01em; }
+[data-testid="stNumberInput"] button { display: none; }
+[data-baseweb="input"], [data-baseweb="select"] > div {
+  background: var(--surface) !important; border: 1px solid var(--border) !important; border-radius: 6px !important;
+  transition: border-color 150ms ease; }
+[data-baseweb="input"]:focus-within, [data-baseweb="select"] > div:focus-within {
+  border-color: var(--accent) !important; box-shadow: 0 0 0 1px var(--accent); }
+[data-baseweb="input"] input { background: var(--surface); padding: 0.625rem 0.75rem; }
+[data-testid="stNumberInputContainer"], [data-baseweb="input"] > div, [data-baseweb="base-input"],
+[data-baseweb="select"] > div > div { background: var(--surface) !important; }
+[data-baseweb="select"] div, [data-testid="stSelectbox"] div { background-color: var(--surface) !important; }
+[data-testid="stSelectbox"] [data-baseweb="select"] > div { border: 1px solid var(--border) !important; border-radius: 6px !important; }
+[data-testid="stNumberInputContainer"] { border: 1px solid var(--border); border-radius: 6px; transition: border-color 150ms ease; }
+[data-testid="stNumberInputContainer"]:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+[data-testid="stNumberInput"] [data-baseweb="input"] > div { background: var(--surface); }
+
+/* primary actions */
+[data-testid="stBaseButton-primaryFormSubmit"], [data-testid="stBaseButton-primary"] {
+  background: var(--accent); border: none; color: #fff; border-radius: 6px; font-weight: 500;
+  letter-spacing: 0.02em; padding: 0.625rem 1.5rem; transition: background-color 150ms ease; }
+[data-testid="stBaseButton-primaryFormSubmit"]:hover, [data-testid="stBaseButton-primary"]:hover {
+  background: var(--accent-h); color: #fff; }
+[data-testid="stForm"] [data-testid="stElementContainer"]:has([data-testid="stFormSubmitButton"]) {
+  width: 100% !important; display: flex; justify-content: center; }
+[data-testid="stFormSubmitButton"] button { width: 280px; max-width: 100%; }
+[data-testid="stBaseButton-secondary"] { border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
+  color: var(--text); font-weight: 500; }
+[data-testid="stBaseButton-secondary"]:hover { border-color: var(--accent); color: var(--accent); }
+/* quick-fill text buttons */
+[data-testid="stBaseButton-tertiary"] { color: var(--text2); font-size: 0.8125rem; padding: 0; min-height: 0; }
+[data-testid="stBaseButton-tertiary"]:hover { color: var(--accent); text-decoration: underline; }
+[data-testid="stBaseButton-tertiary"] p { font-size: 0.8125rem; }
+.qf-label { font-size: 0.8125rem; color: var(--muted); text-align: right; }
+@media (max-width: 640px) { .qf-label { text-align: left; } }
+
+/* metrics */
+[data-testid="stMetric"] { background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 1rem 1.25rem; }
+[data-testid="stMetricValue"] { font-family: 'JetBrains Mono', monospace; font-size: 1.6rem; }
+[data-testid="stMetricLabel"] p { color: var(--text2); }
+[data-testid="stExpander"] details { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+[data-testid="stFileUploaderDropzone"] { background: var(--surface); border: 1px dashed var(--border); border-radius: 8px; }
+
+/* result */
+.result { background: var(--surface); border: 1px solid var(--border); border-left-width: 4px;
+  border-radius: 8px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.result .lbl { font-family: 'DM Sans', sans-serif; font-size: 0.8125rem; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--text2); font-weight: 400; }
+.result .lvl { font-family: 'DM Sans', sans-serif; font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin: .2rem 0; }
+.result .conf { font-size: 0.8125rem; color: var(--muted); }
+.result .note { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--border); font-size: 0.9375rem;
+  color: var(--text); line-height: 1.5; }
+.bar { margin-bottom: 0.75rem; }
+.bar:last-child { margin-bottom: 0; }
+.bar .top { display: flex; justify-content: space-between; margin-bottom: 0.35rem; }
+.bar .top span { font-size: 0.8125rem; color: var(--text); }
+.bar .top code { font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; color: var(--text2);
+  background: none; padding: 0; }
+.bar .track { height: 6px; background: var(--track); border-radius: 3px; overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 3px; }
+ol.factors { list-style: none; margin: 0; padding: 0; counter-reset: f; }
+ol.factors li { counter-increment: f; display: grid; grid-template-columns: 1.75rem 1fr; padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border); margin: 0; }
+ol.factors li:first-child { padding-top: 0; }
+ol.factors li:last-child { border-bottom: 0; padding-bottom: 0; }
+ol.factors li::before { content: counter(f, decimal-leading-zero); font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8125rem; color: var(--muted); padding-top: 0.1rem; }
+ol.factors b { display: block; font-weight: 600; font-size: 0.9375rem; color: var(--text); }
+ol.factors span { display: block; font-size: 0.8125rem; color: var(--text2); line-height: 1.5; margin-top: .15rem; }
+.plain { font-size: 0.875rem; color: var(--text2); margin: 0; }
 </style>
 """
 NUM_STEP = {"age_month": 1, "birth_weight": 0.1, "birth_length": 0.5, "mother_age": 1}
@@ -220,21 +297,26 @@ st.markdown(CSS, unsafe_allow_html=True)
 
 
 def hero(eyebrow: str, title: str, text: str):
-    st.markdown(f"<div class='hero'><div class='eyebrow'>{eyebrow}</div><h1>{title}</h1>"
+    """Flat page header: eyebrow, title, one-line description."""
+    st.markdown(f"<div class='ph'><div class='eyebrow'>{eyebrow}</div><h1>{title}</h1>"
                 f"<p>{text}</p></div>", unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- sidebar
 with st.sidebar:
-    st.markdown("<div class='sidebrand'>🌱 Si Kecil Tumbuh</div>", unsafe_allow_html=True)
-    st.caption("Alat bantu skrining dini risiko stunting untuk kader posyandu dan pemerintah desa.")
+    st.markdown("<div class='sidebrand'>Si Kecil Tumbuh</div>"
+                "<div class='sidedesc'>Skrining dini risiko stunting untuk kader posyandu "
+                "dan pemerintah desa.</div>", unsafe_allow_html=True)
     page = st.radio("Menu", ["Cek satu balita", "Cek banyak balita (CSV)", "Performa model",
                              "Data & alur sistem"], label_visibility="collapsed")
     st.divider()
-    st.caption(f"Model: **{meta['model_name']}** · data sintetis Kaggle (MIT)")
+    st.markdown(f"<div class='sidefoot'>Model: {meta['model_name']} — data sintetis Kaggle (MIT)</div>",
+                unsafe_allow_html=True)
     if model_source == "retrain":
-        st.caption("Model dilatih ulang saat aplikasi dimulai (versi library server berbeda).")
-    st.caption("⚠️ Hasil ini bukan diagnosis medis. Pengukuran tinggi badan oleh tenaga kesehatan tetap diperlukan.")
+        st.markdown("<div class='sidefoot'>Model dilatih ulang saat aplikasi dimulai "
+                    "(versi library server berbeda).</div>", unsafe_allow_html=True)
+    st.markdown("<div class='sidefoot'>Hasil ini bukan diagnosis medis. Pengukuran oleh tenaga "
+                "kesehatan tetap diperlukan.</div>", unsafe_allow_html=True)
 
 
 def pct(p: float) -> str:
@@ -246,35 +328,34 @@ def show_result(row: dict, res: pd.Series):
     level = res["prediksi"]
     color = LEVEL_COLOR[level]
     st.markdown(
-        f"<div class='result' style='background:linear-gradient(135deg,{color},{color}cc)'>"
-        f"<div class='lbl'>Perkiraan tingkat risiko stunting</div>"
-        f"<div class='lvl'>{LEVEL_ICON[level]} {LEVEL_ID[level]}</div>"
+        f"<div class='result' style='border-left-color:{color}'>"
+        f"<div class='lbl'>Perkiraan risiko</div>"
+        f"<div class='lvl' style='color:{color}'>{LEVEL_ID[level]}</div>"
         f"<div class='conf'>Keyakinan model: {pct(res[level])}</div>"
         f"<div class='note'>{LEVEL_NOTE[level]}</div></div>", unsafe_allow_html=True)
 
     bars = "".join(
-        f"<div class='bar'><div class='top'><span>{LEVEL_ID[lv]}</span><b>{pct(res[lv])}</b></div>"
-        f"<div class='track'><div class='fill' style='width:{max(res[lv], 0.01) * 100:.1f}%;"
+        f"<div class='bar'><div class='top'><span>{LEVEL_ID[lv]}</span><code>{pct(res[lv])}</code></div>"
+        f"<div class='track'><div class='fill' style='width:{max(res[lv], 0.005) * 100:.1f}%;"
         f"background:{LEVEL_COLOR[lv]}'></div></div></div>" for lv in meta["labels"])
-    st.markdown(f"<div class='card'><h4>Peluang tiap kategori</h4>{bars}</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='card'><div class='ttl'>Peluang tiap kategori</div>{bars}</div>",
+                unsafe_allow_html=True)
 
     factors = risk_factors(row)
     if factors:
-        items = "".join(f"<div class='factor'><div class='dot'>{i}</div><div><b>{name}</b>"
-                        f"<span>{action}</span></div></div>" for i, (name, action) in enumerate(factors, 1))
-        st.markdown(f"<div class='card'><h4>Faktor risiko & saran tindak lanjut</h4>{items}</div>",
-                    unsafe_allow_html=True)
+        items = "".join(f"<li><div><b>{name}</b><span>{action}</span></div></li>" for name, action in factors)
+        body = f"<ol class='factors'>{items}</ol>"
     else:
-        st.markdown("<div class='card'><h4>Faktor risiko & saran tindak lanjut</h4>"
-                    "✅ Tidak ada faktor risiko utama yang terdeteksi dari isian ini.</div>",
-                    unsafe_allow_html=True)
+        body = "<p class='plain'>Tidak ada faktor risiko utama yang terdeteksi dari isian ini.</p>"
+    st.markdown(f"<div class='card'><div class='ttl'>Faktor risiko & saran tindak lanjut</div>{body}</div>",
+                unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- page: single child
 if page == "Cek satu balita":
     hero("Skrining dini · 1 balita", "Cek risiko stunting balita",
-         "Isi data anak dan keluarganya di 4 tab, lalu tekan <b>Cek risiko</b>. "
-         "Hasil, peluang, dan saran tindak lanjut langsung muncul di sebelah kanan.")
+         "Isi data anak dan keluarganya di empat tab, lalu tekan Cek risiko. "
+         "Hasil, peluang, dan saran tindak lanjut muncul di sebelah kanan.")
 
     defaults = {c: (meta["num_ranges"][c][2] if c in meta["num_features"] else meta["cat_options"][c][0])
                 for c in meta["num_features"] + meta["cat_features"]}
@@ -289,11 +370,12 @@ if page == "Cek satu balita":
 
     left, right = st.columns([1.55, 1], gap="large")
     with left:
-        b1, b2 = st.columns(2)
-        b1.button("🟢 Isi contoh risiko rendah", on_click=apply_preset, args=("Contoh risiko rendah",),
-                  use_container_width=True)
-        b2.button("🔴 Isi contoh risiko tinggi", on_click=apply_preset, args=("Contoh risiko tinggi",),
-                  use_container_width=True)
+        _, q0, q1, q2 = st.columns([2.2, 0.9, 1.25, 1.2], vertical_alignment="center")
+        q0.markdown("<div class='qf-label'>Isi otomatis:</div>", unsafe_allow_html=True)
+        q1.button("Contoh: risiko rendah", type="tertiary", on_click=apply_preset,
+                  args=("Contoh risiko rendah",))
+        q2.button("Contoh: risiko tinggi", type="tertiary", on_click=apply_preset,
+                  args=("Contoh risiko tinggi",))
 
         with st.form("single"):
             tabs = st.tabs([title for title, _ in GROUPS])
@@ -312,7 +394,7 @@ if page == "Cek satu balita":
                                 opts = list(CHOICES[c].keys())
                                 st.selectbox(QUESTION[c], opts, format_func=CHOICES[c].get, key=f"in_{c}")
             st.caption("Semua tab sudah terisi nilai awal. Periksa tiap tab sebelum menekan Cek risiko.")
-            submitted = st.form_submit_button("🔍 Cek risiko", type="primary", use_container_width=True)
+            submitted = st.form_submit_button("Cek risiko", type="primary")
 
     if submitted:
         row = {c: st.session_state[f"in_{c}"] for c in meta["num_features"] + meta["cat_features"]}
@@ -323,8 +405,8 @@ if page == "Cek satu balita":
         if "last_result" in st.session_state:
             show_result(*st.session_state["last_result"])
         else:
-            st.markdown("<div class='empty'><div class='big'>🩺</div><b>Hasil akan muncul di sini</b><br>"
-                        "Isi form di sebelah kiri atau pakai tombol contoh, lalu tekan <b>Cek risiko</b>."
+            st.markdown("<div class='empty'><b>Belum ada hasil</b><br>"
+                        "Isi form di sebelah kiri atau pakai isian contoh, lalu tekan Cek risiko."
                         "</div>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- page: batch CSV
@@ -398,12 +480,13 @@ else:
     st.subheader("Alur sistem")
     st.graphviz_chart("""
 digraph {
-  rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#eef5ef", color="#2e7d4f", fontname="Helvetica"];
+  rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#2D5A3D", fontcolor="#1A1A1A", fontname="Helvetica", penwidth=1];
   a [label="Input\\nform 1 balita\\natau CSV"];
   b [label="Validasi & penyesuaian\\ntipe data"];
   c [label="Preprocessing\\n(imputasi, scaling,\\none-hot)"];
   d [label="Model XGBoost\\n(.joblib)"];
   e [label="Output\\ntingkat risiko, peluang,\\nfaktor & saran"];
+  edge [color="#9C9690"];
   a -> b -> c -> d -> e;
 }
 """)
