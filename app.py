@@ -82,6 +82,8 @@ html, body, .stApp, .stApp p, .stApp label, .stApp li, .stApp input, .stApp butt
 [data-testid="stMainBlockContainer"], .block-container { padding: 2rem 2rem 3rem; max-width: 1180px; }
 header[data-testid="stHeader"] { background: transparent; }
 footer, #MainMenu { visibility: hidden; }
+[data-testid="stAppDeployButton"] { display: none; }
+[data-testid="stBaseButton-tertiary"] p { white-space: nowrap; }
 
 /* page header */
 .ph { margin: 0 0 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
@@ -370,7 +372,7 @@ if page == "Cek satu balita":
 
     left, right = st.columns([1.55, 1], gap="large")
     with left:
-        _, q0, q1, q2 = st.columns([2.2, 0.9, 1.25, 1.2], vertical_alignment="center")
+        _, q0, q1, q2 = st.columns([0.4, 0.8, 1.4, 1.4], vertical_alignment="center")
         q0.markdown("<div class='qf-label'>Isi otomatis:</div>", unsafe_allow_html=True)
         q1.button("Contoh: risiko rendah", type="tertiary", on_click=apply_preset,
                   args=("Contoh risiko rendah",))
